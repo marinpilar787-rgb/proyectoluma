@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10120f">
+  <meta name="description" content="Reconocimiento facial que se ejecuta directamente en el navegador.">
+  <title>Luma Vision Lab | Reconocimiento facial</title>
+  <style>
+    :root{color-scheme:dark;--bg:#10120f;--fg:#f2f3ef;--lime:#b5ff6d;--muted:#92998d;--panel:#171a16;--line:#2a2e27;font-family:Arial,Helvetica,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg)}button,input{font:inherit}.page{max-width:1120px;padding:0 28px;margin:auto}.topbar{height:72px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:12px;letter-spacing:.12em}.mark{width:34px;height:34px;display:grid;place-items:center;border:1px solid #454b3f;border-radius:10px;color:var(--lime);font-size:20px}.muted{color:#777d72;font-weight:500}.badge{border:1px solid #30372c;border-radius:99px;padding:8px 11px;color:#c6ff8b;font:9px ui-monospace,monospace;letter-spacing:.09em}.hero{padding:54px 0 30px}.eyebrow{color:var(--lime);font:10px ui-monospace,monospace;letter-spacing:.14em}.hero h1{margin:18px 0 12px;font-size:clamp(40px,6vw,64px);line-height:1;letter-spacing:-.06em;font-weight:500}.hero h1 span{color:var(--lime)}.hero p{margin:0;color:#a3a79f;font-size:14px;line-height:1.65}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}.camera-card,.control-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}.camera-head{height:46px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);font:9px ui-monospace,monospace;letter-spacing:.1em;color:#b6bbb2}.live{display:flex;align-items:center;gap:8px}.dot{width:7px;height:7px;border-radius:50%;background:#787d75}.dot.active{background:var(--lime);box-shadow:0 0 11px #b5ff6d77}.stage{position:relative;min-height:330px;aspect-ratio:16/9;margin:14px;display:grid;place-items:center;overflow:hidden;border-radius:9px;background:radial-gradient(ellipse at 50% 48%,#20251e 0%,#151813 52%,#121410 100%)}.stage:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;background-image:linear-gradient(#c4ff9914 1px,transparent 1px),linear-gradient(90deg,#c4ff9914 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(ellipse,#000 10%,transparent 80%)}video{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}.stage.active video{display:block}.empty{text-align:center;position:relative;color:var(--muted);font-size:11px}.scan{width:62px;height:62px;margin:0 auto 13px;display:grid;place-items:center;border:1px solid #526044;border-radius:18px;color:var(--lime);font-size:30px}.empty strong{display:block;color:var(--fg);font-size:13px;margin-bottom:7px}.corner{position:absolute;width:15px;height:15px;border-color:#b5ff6d80;border-style:solid;pointer-events:none}.tl{top:13px;left:13px;border-width:1px 0 0 1px}.tr{top:13px;right:13px;border-width:1px 1px 0 0}.bl{bottom:13px;left:13px;border-width:0 0 1px 1px}.br{bottom:13px;right:13px;border-width:0 1px 1px 0}.frame{display:none;position:absolute;right:24px;top:21px;font:9px ui-monospace,monospace;letter-spacing:.1em}.stage.active .frame{display:block}.camera-status{min-height:42px;margin:0 14px;display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);color:#9ba197;font-size:10px}.control-card{padding:20px;display:flex;flex-direction:column;gap:12px}.control-title{margin:0 0 3px;padding-bottom:15px;border-bottom:1px solid var(--line);font-size:15px;font-weight:500}.btn{width:100%;min-height:42px;display:flex;justify-content:center;align-items:center;gap:8px;border:0;border-radius:8px;background:var(--lime);color:#141810;font-size:12px;font-weight:700;cursor:pointer}.btn:hover:not(:disabled){background:#c6ff8b}.btn.secondary{background:#252a22;border:1px solid #41483a;color:#e2e7dd}.btn.secondary:hover:not(:disabled){background:#30372a}.btn:disabled{opacity:.55;cursor:not-allowed}label{margin-top:5px;color:#b4b9b0;font-size:10px}input{width:100%;min-height:40px;border:1px solid #343a30;border-radius:7px;background:#121410;color:var(--fg);padding:0 11px;font-size:12px;outline:none}input:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline-offset:3px}input::placeholder{color:#70766c}.result{margin:0;padding:10px;border-radius:7px;font-size:11px;line-height:1.5}.result.success{border:1px solid #526044;background:#1c2518;color:#d9ffc3}.result.error{border:1px solid #72443a;background:#291c19;color:#ffd0c4}.privacy{display:flex;gap:9px;margin-top:3px;padding:11px;border:1px solid #343d2e;border-radius:9px;background:#1c2119;color:var(--lime)}.privacy p{margin:0;color:var(--muted);font-size:9px;line-height:1.6}.roster{padding:29px 0}.roster-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid var(--line)}.roster h2{margin:0;font-size:14px;font-weight:500}.count{color:#8d9389;font:9px ui-monospace,monospace}.roster-empty{margin:14px 0 0;color:#8d9389;font-size:11px}.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:9px;margin:13px 0 0;padding:0;list-style:none}.person{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}.person-icon{color:var(--lime);font-size:17px}.person-name{flex:1;font-size:11px}.remove{width:30px;height:30px;border:0;border-radius:6px;background:transparent;color:#93998f;cursor:pointer}.remove:hover{background:#34201c;color:#ffd0c4}.footer{display:flex;justify-content:space-between;gap:12px;padding:17px 0;border-top:1px solid var(--line);color:#7d8379;font:9px ui-monospace,monospace;letter-spacing:.07em}.footer span:last-child{text-align:right}@media(max-width:760px){.page{padding:0 5%}.hero{padding-top:43px}.workspace{grid-template-columns:1fr}.stage{min-height:240px}.control-card{gap:11px}.footer{flex-direction:column}.footer span:last-child{text-align:left}}@media(max-width:430px){.page{padding:0 18px}.topbar{height:64px}.badge{font-size:8px;padding:7px 8px}.brand{font-size:10px}.mark{width:30px;height:30px}.hero h1{font-size:45px}.stage{min-height:195px;margin:10px}.camera-status{margin:0 10px}.footer{line-height:1.5}}
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand"><span class="mark" aria-hidden="true">LV</span><span>LUMA<span class="muted"> / VISION LAB</span></span></div>
+      <span class="badge">RECONOCIMIENTO LOCAL</span>
+    </header>
+    <section class="hero">
+      <div class="eyebrow">RECONOCIMIENTO FACIAL</div>
+      <h1>Reconoce un rostro.<br><span>Así de simple.</span></h1>
+      <p>Activa la cámara, registra un nombre y comprueba si el rostro coincide.</p>
+    </section>
+    <section class="workspace" aria-label="Reconocimiento facial">
+      <div class="camera-card">
+        <div class="camera-head"><span class="live"><i class="dot" id="camera-dot"></i> CÁMARA</span><span id="camera-label">INACTIVA · LOCAL</span></div>
+        <div class="stage" id="stage">
+          <video id="video" muted playsinline aria-label="Vista previa de la cámara"></video>
+          <div class="empty" id="empty"><div class="scan" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M11 5H7v4m14-4h4v4M7 23v4h4m14-4v4h-4"/><circle cx="16" cy="13" r="4"/><path d="M10.5 23c1-3 2.8-4.5 5.5-4.5s4.5 1.5 5.5 4.5"/></svg></div><strong id="empty-title">La cámara está apagada</strong><span id="empty-copy">Pulsa el botón para empezar</span></div>
+          <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+          <span class="frame">MIRA A LA CÁMARA</span>
+        </div>
+        <div class="camera-status" aria-live="polite"><i class="dot" id="status-dot"></i><span id="status-text">Activa la cámara para comenzar.</span></div>
+      </div>
+      <aside class="control-card">
+        <h2 class="control-title">Control</h2>
+        <button class="btn secondary" id="folder-button" type="button">Elegir carpeta para guardar</button>
+        <button class="btn" id="camera-button" type="button">Activar cámara</button>
+        <label for="name">Nombre para registrar</label>
+        <input id="name" type="text" maxlength="50" placeholder="Escribe un nombre" autocomplete="off">
+        <button class="btn" id="register-button" type="button" disabled>Registrar rostro</button>
+        <button class="btn secondary" id="recognize-button" type="button" disabled>Reconocer rostro</button>
+        <p class="result" id="result" role="status" hidden></p>
+        <div class="privacy"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto;color:var(--lime)"><path d="M10 2.5 3.5 5v4.8c0 4.1 2.7 6.9 6.5 8.2 3.8-1.3 6.5-4.1 6.5-8.2V5L10 2.5Z"/><path d="m7 10 2 2 4-4"/></svg><p>El video no se guarda. Las plantillas faciales numéricas se guardan como archivos JSON en la carpeta que elijas y permanecen en tu dispositivo.</p></div>
+      </aside>
+    </section>
+    <section class="roster" aria-labelledby="roster-title">
+      <div class="roster-head"><h2 id="roster-title">Rostros registrados</h2><span class="count" id="count">0 rostros</span></div>
+      <p class="roster-empty" id="roster-empty">Todavía no hay rostros. Activa la cámara y registra el primero.</p>
+      <ul class="people" id="people"></ul>
+    </section>
+    <footer class="footer"><span>LUMA VISION LAB · DEMO LOCAL</span><span>PLANTILLAS GUARDADAS EN LA CARPETA ELEGIDA</span></footer>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script>
+  <script>
+    (() => {
+      const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model'
+      const MATCH_THRESHOLD = 0.52
+      const video = document.getElementById('video')
+      const stage = document.getElementById('stage')
+      const cameraButton = document.getElementById('camera-button')
+      const folderButton = document.getElementById('folder-button')
+      const registerButton = document.getElementById('register-button')
+      const recognizeButton = document.getElementById('recognize-button')
+      const nameInput = document.getElementById('name')
+      const result = document.getElementById('result')
+      const statusText = document.getElementById('status-text')
+      const faces = []
+      let directoryHandle = null
+      let stream = null
+      let modelsReady = false
+      let busy = false
+
+      function showResult(text, kind) {
+        result.textContent = text
+        result.className = `result ${kind}`
+        result.hidden = false
+      }
+
+      folderButton.addEventListener('click', async () => {
+        if (!window.showDirectoryPicker) {
+          showResult('Este navegador no permite elegir carpetas desde este archivo. Usa Chrome o Edge actualizado.', 'error')
+          return
+        }
+        try {
+          const directory = await window.showDirectoryPicker({ mode: 'readwrite' })
+          const loadedFaces = []
+          for await (const entry of directory.values()) {
+            if (entry.kind !== 'file' || !entry.name.startsWith('face-') || !entry.name.endsWith('.json')) continue
+            try {
+              const saved = JSON.parse(await (await entry.getFile()).text())
+              if (typeof saved.id === 'string' && /^[a-z0-9-]{1,80}$/i.test(saved.id) && typeof saved.name === 'string' && Array.isArray(saved.descriptor) && saved.descriptor.length === 128 && saved.descriptor.every((value) => typeof value === 'number' && Number.isFinite(value))) {
+                loadedFaces.push({ id: saved.id, name: saved.name, descriptor: saved.descriptor })
+              }
+            } catch {
+              continue
+            }
+          }
+          directoryHandle = directory
+          faces.splice(0, faces.length, ...loadedFaces)
+          folderButton.textContent = `Carpeta: ${directory.name}`
+          renderFaces()
+          showResult(`Carpeta lista. Se cargaron ${loadedFaces.length} plantillas guardadas.`, 'success')
+        } catch (error) {
+          if (error instanceof DOMException && error.name === 'AbortError') return
+          showResult('No se pudo abrir esa carpeta. Revisa los permisos e inténtalo de nuevo.', 'error')
+        }
+      })
+
+      function setCameraState(active) {
+        stage.classList.toggle('active', active)
+        document.getElementById('empty').hidden = active
+        document.getElementById('camera-label').textContent = active ? 'ACTIVA · LOCAL' : 'INACTIVA · LOCAL'
+        document.getElementById('camera-dot').classList.toggle('active', active)
+        document.getElementById('status-dot').classList.toggle('active', active)
+        cameraButton.textContent = active ? 'Apagar cámara' : 'Activar cámara'
+        registerButton.disabled = !active || busy
+        recognizeButton.disabled = !active || busy
+      }
+
+      function setBusy(value) {
+        busy = value
+        registerButton.disabled = !stream || value
+        recognizeButton.disabled = !stream || value
+        cameraButton.disabled = value
+      }
+
+      function renderFaces() {
+        const list = document.getElementById('people')
+        list.replaceChildren()
+        document.getElementById('count').textContent = `${faces.length} ${faces.length === 1 ? 'rostro' : 'rostros'}`
+        document.getElementById('roster-empty').hidden = faces.length > 0
+        faces.forEach((face) => {
+          const item = document.createElement('li')
+          item.className = 'person'
+          const icon = document.createElement('span')
+          icon.className = 'person-icon'
+          icon.setAttribute('aria-hidden', 'true')
+          icon.textContent = '•'
+          const label = document.createElement('span')
+          label.className = 'person-name'
+          label.textContent = face.name
+          const remove = document.createElement('button')
+          remove.className = 'remove'
+          remove.type = 'button'
+          remove.textContent = '×'
+          remove.setAttribute('aria-label', `Eliminar a ${face.name}`)
+          remove.addEventListener('click', async () => {
+            try {
+              if (directoryHandle) await directoryHandle.removeEntry(`face-${face.id}.json`)
+              const index = faces.findIndex((candidate) => candidate.id === face.id)
+              if (index !== -1) faces.splice(index, 1)
+              renderFaces()
+              showResult('Plantilla eliminada de la carpeta seleccionada.', 'success')
+            } catch {
+              showResult('No se pudo eliminar el archivo de la carpeta.', 'error')
+            }
+          })
+          item.append(icon, label, remove)
+          list.append(item)
+        })
+      }
+
+      async function loadModels() {
+        if (!window.faceapi) throw new Error('No se pudo cargar el reconocedor. Comprueba tu conexión a internet y recarga la página.')
+        if (modelsReady) return
+        await Promise.all([
+          faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+          faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+          faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL),
+        ])
+        modelsReady = true
+      }
+
+      async function getDescriptor() {
+        if (!window.faceapi || !stream || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
+          throw new Error('Espera a que la cámara esté lista.')
+        }
+        const detection = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 }))
+          .withFaceLandmarks().withFaceDescriptor()
+        if (!detection) throw new Error('No se detectó un rostro. Mira a la cámara con buena iluminación.')
+        return Array.from(detection.descriptor)
+      }
+
+      cameraButton.addEventListener('click', async () => {
+        result.hidden = true
+        if (stream) {
+          stream.getTracks().forEach((track) => track.stop())
+          stream = null
+          video.srcObject = null
+          setCameraState(false)
+          statusText.textContent = 'Cámara apagada.'
+          return
+        }
+        cameraButton.disabled = true
+        cameraButton.textContent = 'Preparando…'
+        statusText.textContent = 'Preparando reconocimiento facial…'
+        document.getElementById('empty-title').textContent = 'Preparando cámara…'
+        document.getElementById('empty-copy').textContent = 'Cargando el modelo facial'
+        try {
+          await loadModels()
+          stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'user' } })
+          video.srcObject = stream
+          await video.play()
+          setCameraState(true)
+          statusText.textContent = 'Cámara lista. Registra un rostro o reconoce uno guardado.'
+          document.getElementById('empty-title').textContent = 'La cámara está apagada'
+          document.getElementById('empty-copy').textContent = 'Pulsa el botón para empezar'
+        } catch (error) {
+          stream?.getTracks().forEach((track) => track.stop())
+          stream = null
+          setCameraState(false)
+          cameraButton.disabled = false
+          cameraButton.textContent = 'Activar cámara'
+          document.getElementById('empty-title').textContent = 'No se pudo activar la cámara'
+          const errorName = error instanceof DOMException ? error.name : ''
+          const messages = {
+            NotAllowedError: 'Permite el acceso a la cámara en tu navegador e inténtalo de nuevo.',
+            NotFoundError: 'No encontramos una cámara conectada. Conecta una e inténtalo de nuevo.',
+            NotReadableError: 'La cámara puede estar ocupada por otra aplicación.',
+          }
+          const text = messages[errorName] || (error instanceof Error ? error.message : 'Revisa la conexión y los permisos de cámara.')
+          document.getElementById('empty-copy').textContent = text
+          statusText.textContent = text
+        }
+      })
+
+      registerButton.addEventListener('click', async () => {
+        const cleanName = nameInput.value.trim()
+        if (!cleanName) {
+          showResult('Escribe un nombre antes de registrar el rostro.', 'error')
+          return
+        }
+        if (!directoryHandle) {
+          showResult('Primero elige la carpeta donde guardar las plantillas.', 'error')
+          return
+        }
+        setBusy(true)
+        result.hidden = true
+        try {
+          const descriptor = await getDescriptor()
+          const duplicate = faces.find((face) => faceapi.euclideanDistance(new Float32Array(descriptor), new Float32Array(face.descriptor)) < MATCH_THRESHOLD)
+          if (duplicate) {
+            showResult(`Este rostro ya está registrado como ${duplicate.name}.`, 'error')
+            return
+          }
+          const face = { id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, name: cleanName, descriptor }
+          const fileHandle = await directoryHandle.getFileHandle(`face-${face.id}.json`, { create: true })
+          const writable = await fileHandle.createWritable()
+          await writable.write(JSON.stringify(face, null, 2))
+          await writable.close()
+          faces.push(face)
+          nameInput.value = ''
+          renderFaces()
+          showResult(`${cleanName} quedó guardado en la carpeta ${directoryHandle.name}.`, 'success')
+        } catch (error) {
+          showResult(error instanceof Error ? error.message : 'No se pudo registrar el rostro.', 'error')
+        } finally {
+          setBusy(false)
+        }
+      })
+
+      recognizeButton.addEventListener('click', async () => {
+        setBusy(true)
+        result.hidden = true
+        try {
+          if (!faces.length) throw new Error('Primero registra un rostro con su nombre.')
+          const descriptor = await getDescriptor()
+          const closest = faces.map((face) => ({
+            name: face.name,
+            distance: faceapi.euclideanDistance(new Float32Array(descriptor), new Float32Array(face.descriptor)),
+          })).sort((a, b) => a.distance - b.distance)[0]
+          if (!closest || closest.distance > MATCH_THRESHOLD) {
+            showResult('Rostro no reconocido. Regístralo primero para identificarlo.', 'error')
+            return
+          }
+          showResult(`Rostro reconocido: ${closest.name}.`, 'success')
+        } catch (error) {
+          showResult(error instanceof Error ? error.message : 'No se pudo reconocer el rostro.', 'error')
+        } finally {
+          setBusy(false)
+        }
+      })
+    })()
+  </script>
+</body>
+</html>
